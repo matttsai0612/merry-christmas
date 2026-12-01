@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Christmas 拆禮物</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12352b;--bg2:#0c241d;--ink:#fbf6ea;--gold:#e8c872;--red:#b3202f;--card:#fbf6ea;--card-ink:#12352b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e2b22;--bg2:#081a15;--card:#f3ecd9}}
+:root[data-theme="dark"]{--bg:#0e2b22;--bg2:#081a15;--card:#f3ecd9}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 50% 0%,var(--bg),var(--bg2));color:var(--ink);
+font-family:"Noto Serif TC","PingFang TC","Microsoft JhengHei",serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 20px;overflow-x:hidden}
+h1{font-weight:900;font-size:clamp(30px,9vw,46px);margin:0 0 6px;letter-spacing:.04em;color:var(--gold);cursor:default;user-select:none}
+.sub{margin:0 0 28px;font-size:16px;opacity:.85}
+.stage{position:relative;width:200px;height:200px;margin:0 auto 24px}
+.box{position:absolute;left:20px;right:20px;bottom:0;height:120px;background:var(--red);border-radius:6px}
+.box::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:26px;margin-left:-13px;background:var(--gold)}
+.lid{position:absolute;left:8px;right:8px;bottom:112px;height:44px;background:#c92c3c;border-radius:6px;transition:transform .6s cubic-bezier(.3,1.6,.5,1),opacity .6s;transform-origin:left bottom}
+.lid::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:26px;margin-left:-13px;background:var(--gold)}
+.lid::after{content:"";position:absolute;left:50%;top:-26px;width:56px;height:30px;margin-left:-28px;border:8px solid var(--gold);border-radius:50% 50% 0 0/100% 100% 0 0}
+.shake{animation:sh .18s 5 alternate}
+@keyframes sh{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.open .lid{transform:translate(70px,-90px) rotate(28deg);opacity:0}
+button.go{font:inherit;font-weight:900;font-size:20px;padding:14px 40px;border:0;border-radius:999px;background:var(--gold);color:#3a2a00;cursor:pointer;touch-action:manipulation}
+button.go:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button.go:disabled{opacity:.5}
+.result{display:none;background:var(--card);color:var(--card-ink);border-radius:18px;padding:26px 22px;width:min(320px,100%);margin:0 auto;border:3px solid var(--gold)}
+.result.show{display:block;animation:pop .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.result .em{font-size:56px;line-height:1.1}
+.result h2{margin:8px 0 6px;font-size:26px;font-weight:900}
+.result p{margin:0;font-size:15px;line-height:1.7}
+.tag{display:inline-block;background:var(--red);color:#fff;font-size:13px;font-weight:600;padding:3px 12px;border-radius:999px;margin-bottom:8px}
+@media (prefers-reduced-motion:reduce){.shake,.result.show{animation:none}.lid{transition:none}}
+</style>
+</head>
+<body>
+<h1 id="title">Merry Christmas</h1>
+<p class="sub" id="sub">點一下禮物盒，看看裡面是什麼</p>
+<div class="stage" id="stage" aria-hidden="true"><div class="box"></div><div class="lid"></div></div>
+<button class="go" id="go">拆禮物</button>
+<div class="result" id="res" role="status" aria-live="polite">
+  <div class="tag" id="tg"></div><div class="em" id="em"></div><h2 id="nm"></h2><p id="ds"></p>
+</div>
+<script>
+// 每張刮刮樂的 QR code 連結不同：網址後面加 #longchamp / #bottle / #jellycat / #thanks
+var PRIZES={
+ longchamp:{tag:"告白禮物",emoji:"🎁",name:"Longchamp 禮物",desc:"恭喜！請向我出示這個畫面，領取 Longchamp 禮物。"},
+ bottle:{tag:"",emoji:"💧",name:"藍色水壺",desc:"聖誕節快到了，冬天又比較冷。這個水壺是藍色的，希望你每次看到它，心情都會變好。請向我出示這個畫面領取。"},
+ jellycat:{tag:"",emoji:"🐰",name:"Jellycat 兔子",desc:"恭喜！快向我出示這個畫面，領取限定禮物。這隻兔子有一個故事，我會告訴你。"},
+ thanks:{tag:"",emoji:"🎟️",name:"銘謝惠顧",desc:"這張沒有中獎，不過你可以跟我撒嬌，我就多送你一張呱呱卡！"}
+};
+var $=function(i){return document.getElementById(i)},cur=null;
+function load(){
+ var k=(location.hash||"").replace("#","");cur=PRIZES[k]||null;
+ $("res").classList.remove("show");$("stage").classList.remove("open");$("go").style.display="";$("go").disabled=false;
+ $("sub").textContent=cur?"點一下禮物盒，看看裡面是什麼":"請掃描刮刮樂上的 QR code";
+ $("go").style.display=cur?"":"none";
+}
+function show(p){$("tg").textContent=p.tag;$("tg").style.display=p.tag?"inline-block":"none";
+ $("em").textContent=p.emoji;$("nm").textContent=p.name;$("ds").textContent=p.desc;
+ $("res").classList.add("show");$("stage").classList.add("open");$("go").style.display="none";$("sub").textContent="Merry Christmas"}
+$("go").onclick=function(){if(!cur)return;var b=this;b.disabled=true;$("stage").classList.add("shake");
+ setTimeout(function(){$("stage").classList.remove("shake");show(cur)},900)};
+window.addEventListener("hashchange",load);load();
+</script>
+</body>
+</html>
