@@ -40,33 +40,37 @@ button.go:disabled{opacity:.5}
 </head>
 <body>
 <h1 id="title">Merry Christmas</h1>
-<p class="sub" id="sub">點一下禮物盒，看看裡面是什麼</p>
+<p class="sub" id="sub">點一下，猜猜你會拆到什麼</p>
 <div class="stage" id="stage" aria-hidden="true"><div class="box"></div><div class="lid"></div></div>
-<button class="go" id="go">拆禮物</button>
+<button class="go" id="go">猜禮物</button>
 <div class="result" id="res" role="status" aria-live="polite">
   <div class="tag" id="tg"></div><div class="em" id="em"></div><h2 id="nm"></h2><p id="ds"></p>
 </div>
 <script>
-// 每張刮刮樂的 QR code 連結不同：網址後面加 #longchamp / #bottle / #jellycat / #thanks
+// 四個結果機率相同（各 25%）。測試用：網址後面加 #longchamp / #bottle / #jellycat / #thanks 可直接看某一個結果
 var PRIZES={
  longchamp:{tag:"告白禮物",emoji:"🎁",name:"Longchamp 禮物",desc:"恭喜！請向我出示這個畫面，領取 Longchamp 禮物。"},
  bottle:{tag:"",emoji:"💧",name:"藍色水壺",desc:"聖誕節快到了，冬天又比較冷。這個水壺是藍色的，希望你每次看到它，心情都會變好。請向我出示這個畫面領取。"},
  jellycat:{tag:"",emoji:"🐰",name:"Jellycat 兔子",desc:"恭喜！快向我出示這個畫面，領取限定禮物。這隻兔子有一個故事，我會告訴你。"},
- thanks:{tag:"",emoji:"🎟️",name:"銘謝惠顧",desc:"這張沒有中獎，不過你可以跟我撒嬌，我就多送你一張呱呱卡！"}
+ thanks:{tag:"",emoji:"🎟️",name:"銘謝惠顧",desc:"這次沒有中獎，不過你可以跟我撒嬌，我就多送你一張呱呱卡！"}
 };
-var $=function(i){return document.getElementById(i)},cur=null;
-function load(){
- var k=(location.hash||"").replace("#","");cur=PRIZES[k]||null;
- $("res").classList.remove("show");$("stage").classList.remove("open");$("go").style.display="";$("go").disabled=false;
- $("sub").textContent=cur?"點一下禮物盒，看看裡面是什麼":"請掃描刮刮樂上的 QR code";
- $("go").style.display=cur?"":"none";
-}
-function show(p){$("tg").textContent=p.tag;$("tg").style.display=p.tag?"inline-block":"none";
+var KEYS=Object.keys(PRIZES),SK="xmas-drawn",$=function(i){return document.getElementById(i)};
+function drawn(){try{var v=JSON.parse(localStorage.getItem(SK)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
+function remain(){var d=drawn();return KEYS.filter(function(k){return d.indexOf(k)<0})}
+function show(k){var p=PRIZES[k];$("tg").textContent=p.tag;$("tg").style.display=p.tag?"inline-block":"none";
  $("em").textContent=p.emoji;$("nm").textContent=p.name;$("ds").textContent=p.desc;
  $("res").classList.add("show");$("stage").classList.add("open");$("go").style.display="none";$("sub").textContent="Merry Christmas"}
-$("go").onclick=function(){if(!cur)return;var b=this;b.disabled=true;$("stage").classList.add("shake");
- setTimeout(function(){$("stage").classList.remove("shake");show(cur)},900)};
-window.addEventListener("hashchange",load);load();
+function done(){$("go").style.display="none";$("stage").classList.add("open");$("sub").textContent="四個禮物你都抽過囉，聖誕快樂！"}
+var h=(location.hash||"").replace("#","");
+if(PRIZES[h]){show(h)}else if(remain().length===0){done()}
+$("go").onclick=function(){var b=this,r=remain();if(!r.length){done();return}
+ b.disabled=true;$("stage").classList.add("shake");
+ setTimeout(function(){$("stage").classList.remove("shake");
+  var k=r[Math.floor(Math.random()*r.length)],d=drawn();d.push(k);
+  try{localStorage.setItem(SK,JSON.stringify(d))}catch(e){}show(k)},900)};
+// 重置這支手機的紀錄：連點標題 5 次
+var c=0,tm;$("title").onclick=function(){c++;clearTimeout(tm);tm=setTimeout(function(){c=0},1500);
+ if(c>=5){try{localStorage.removeItem(SK)}catch(e){}location.hash="";location.reload()}};
 </script>
 </body>
 </html>
